@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>أصلحني</title>
+<meta name="description" content="أصلحني — متتبع أسبوعي لصلاتك وأذكارك ووردك، مع نور مساعدك في الأسئلة الدينية">
+<meta name="theme-color" content="#07221d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<!-- ============ شاشة الدخول ============ -->
+<section id="screen-auth" class="auth-wrap hidden">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <img class="brand-logo" src="icons/icon-192.png" alt="أصلحني" width="64" height="64">
+      <div>أصلحني</div>
+    </div>
+    <p class="auth-sub">صلاتك في وقتها، أذكارك، ووردك — كل يوم في مكان واحد</p>
+
+    <label class="field">
+      <span>رقم الموبايل</span>
+      <input id="auth-phone" type="tel" inputmode="tel" placeholder="+201234567890" dir="ltr" autocomplete="tel">
+    </label>
+
+    <label class="field" id="pin-field">
+      <span>رقم سري (٦ أرقام على الأقل) — بيتحفظ مرة واحدة بس</span>
+      <input id="auth-pin" type="password" inputmode="numeric" placeholder="••••••" dir="ltr" autocomplete="new-password">
+    </label>
+
+    <label class="field hidden" id="code-field">
+      <span>الكود اللي جالك في الرسالة</span>
+      <input id="auth-code" type="text" inputmode="numeric" placeholder="123456" dir="ltr" autocomplete="one-time-code">
+    </label>
+
+    <button class="btn primary block" id="auth-go">دخول</button>
+    <button class="btn ghost block" id="auth-guest" style="margin-top:8px">ادخل كضيف</button>
+    <p class="hint center" id="auth-msg"></p>
+    <p class="tiny muted center">أول مرة تدخل: الرقم السري اللي بتكتبه هو اللي هتفتح بيه بعد كده. مفيش رسايل ولا مصاريف.</p>
+  </div>
+</section>
+
+<!-- ============ التطبيق ============ -->
+<div class="app hidden" id="app">
+
+  <aside class="sidebar" id="sidebar" aria-label="التنقل الرئيسي">
+    <div class="sb-head">
+      <div class="brand">
+        <img class="brand-logo sm" src="icons/icon-192.png" alt="" width="40" height="40">
+        <div>أصلحني<span>وردك وصلاتك كل يوم</span></div>
+      </div>
+      <button class="icon-btn sb-close" data-action="close-sidebar" aria-label="اقفل القائمة">✕</button>
+    </div>
+
+    <div class="sb-user">
+      <div class="avatar" id="sb-avatar">ع</div>
+      <div style="min-width:0">
+        <div class="sb-name" id="sb-name">صاحبي</div>
+        <div class="sb-sub" id="sb-sub">٠ نقطة</div>
+      </div>
+    </div>
+
+    <nav class="sb-nav" id="sb-nav"></nav>
+
+    <div class="sb-foot">
+      <button class="theme-switch" data-action="toggle-theme" aria-label="غيّر الوضع">
+        <span id="theme-label">الوضع الليلي</span>
+        <span class="theme-track"><span class="theme-knob" id="theme-knob"></span></span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="scrim" id="scrim" data-action="close-sidebar"></div>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn" id="menu-btn" data-action="open-sidebar" aria-label="القائمة">☰</button>
+      <div class="tb-title" id="tb-title">المتابعة</div>
+      <div class="tb-right">
+        <div class="points-pill" id="points-pill"><span>٠</span><span class="dot-sep">نقطة</span></div>
+        <button class="icon-btn" data-action="toggle-theme" id="theme-btn" aria-label="غيّر الوضع"></button>
+      </div>
+    </header>
+
+    <main id="views">
+      <section class="view" id="view-home"></section>
+      <section class="view" id="view-todo"></section>
+      <section class="view" id="view-salah"></section>
+      <section class="view" id="view-adhkar"></section>
+      <section class="view" id="view-quran"></section>
+      <section class="view" id="view-noor"></section>
+      <section class="view" id="view-qibla"></section>
+      <section class="view" id="view-tasbih"></section>
+      <section class="view" id="view-calendar"></section>
+      <section class="view" id="view-fasting"></section>
+      <section class="view" id="view-groups"></section>
+      <section class="view" id="view-settings"></section>
+    </main>
+  </div>
+</div>
+
+<div class="sheet-wrap hidden" id="sheet-wrap">
+  <div class="sheet-bg" data-action="close-sheet"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+</div>
+
+<div id="toast" class="toast"></div>
+<div id="recaptcha-container"></div>
+
+<script src="vendor/adhan.umd.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/prayer.js"></script>
+<script src="js/adhkar.js"></script>
+<script src="js/tracker.js"></script>
+<script src="js/noor.js"></script>
+<script src="js/noor-ai.js"></script>
+<script src="data/quran.js"></script>
+<script src="js/store.js"></script>
+<script src="js/push.js"></script>
+<script src="js/native.js"></script>
+<script src="js/app.js"></script>
+<script src="js/pages.js"></script>
+<script src="js/pages2.js"></script>
+</body>
+</html>

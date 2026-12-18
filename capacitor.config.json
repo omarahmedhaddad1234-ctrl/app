@@ -1,0 +1,8 @@
+{
+  "appId": "com.aslehny.app",
+  "appName": "أصلحني",
+  "webDir": "web",
+  "plugins": {
+    "LocalNotifications": { "smallIcon": "ic_stat_icon_config_sample", "iconColor": "#D9A94C" }
+  }
+}
