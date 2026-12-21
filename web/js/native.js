@@ -11,6 +11,19 @@ const Native = (function () {
   const DAYS = 7;          // بنجدول ٧ أيام قدام (iOS حده ٦٤ إشعار)
   const SOUND = "adhan.mp3";
   let customAudio = null;
+  const PA = isNative ? ((C.Plugins && C.Plugins.PrayerAlarm) || (C.registerPlugin ? C.registerPlugin("PrayerAlarm") : null)) : null;
+
+  async function syncDone() {
+    for (let i = 0; i < 40 && !(window.App && window.App.S.booted); i++) await new Promise(function (r) { setTimeout(r, 250); });
+    if (!window.App || !window.App.S.booted) return;
+    const res = await PA.takeDone();
+    for (const k of res.keys) await window.App.markPrayer(k, "ontime");
+  }
+  async function askScreen() {
+    const st = await PA.status();
+    if (!st.overlay && confirm("عشان شاشة الأذان تظهر فوق التطبيقات، فعّل «الظهور فوق التطبيقات». تفتح الإعداد؟")) await PA.openSettings({ type: "overlay" });
+    else if (!st.fullScreen && confirm("وعشان تظهر والشاشة مقفولة، اسمح بالإشعارات بملء الشاشة. تفتح الإعداد؟")) await PA.openSettings({ type: "full" });
+  }
   const LOG = []; let lastSched = null;
   function log(m) { LOG.push(new Date().toLocaleTimeString("ar-EG") + " " + m); if (LOG.length > 12) LOG.shift(); }
 
@@ -42,7 +55,7 @@ const Native = (function () {
     try {
       const pend = await LN.getPending();
       if (pend.notifications.length) await LN.cancel({ notifications: pend.notifications.map(function (n) { return { id: n.id }; }) });
-      if (A.S.settings && A.S.settings.excused) return; // وضع العذر
+      if (A.S.settings && A.S.settings.excused) { if (PA) await PA.schedule({ alarms: [] }); return; } // وضع العذر
       const now = Date.now(), list = [];
       for (let d = 0; d < DAYS; d++) {
         const day = new Date(now + d * 86400000), t = Prayer.forDate(day);
@@ -55,7 +68,8 @@ const Native = (function () {
           });
         });
       }
-      if (list.length) await LN.schedule({ notifications: list });
+      if (PA) await PA.schedule({ alarms: list.map(function (n) { return { id: n.id, key: n.extra.key, name: "صلاة " + Prayer.NAMES[n.extra.key], at: n.schedule.at.getTime() }; }) });
+      else if (list.length) await LN.schedule({ notifications: list });
       lastSched = list.length; log("اتجدول " + list.length + " إشعار");
     } catch (e) { console.warn("schedule failed", e); log("فشل الجدولة: " + (e.message || e)); }
   }
@@ -147,7 +161,7 @@ const Native = (function () {
     } catch (e) {}
   }
   async function init() {
-    checkCloud();
+    setTimeout(checkCloud, 10000);
     loadCustom();
     if (!LN) return;
     try {
@@ -166,6 +180,10 @@ const Native = (function () {
       LN.addListener("localNotificationActionPerformed", onAction);
       LN.addListener("localNotificationReceived", function (n) { const k = n.extra && n.extra.key; if (k) showAlert(k, !!(n.extra && n.extra.demo)); else play(); });
       await schedule();
+      if (PA) {
+        await askScreen(); await syncDone();
+        document.addEventListener("visibilitychange", function () { if (!document.hidden) syncDone(); });
+      }
       document.addEventListener("visibilitychange", function () { if (!document.hidden) schedule(); });
     } catch (e) { console.warn("native init", e); log("فشل التهيئة: " + (e.message || e)); }
   }
