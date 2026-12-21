@@ -22,6 +22,14 @@ public class PrayerAlarmPlugin extends Plugin {
     PrayerReceiver.armAll(c);
     call.resolve();
   }
+  @PluginMethod public void setSound(PluginCall call) {
+    PrayerReceiver.prefs(getContext()).edit().putInt("sound", call.getInt("n", 1)).apply();
+    call.resolve();
+  }
+  @PluginMethod public void test(PluginCall call) {
+    PrayerReceiver.arm(getContext(), 9999, "demo", "صلاة الظهر (تجربة)", System.currentTimeMillis() + 5000);
+    call.resolve();
+  }
   @PluginMethod public void status(PluginCall call) {
     JSObject r = new JSObject();
     r.put("overlay", Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(getContext()));

@@ -12,6 +12,7 @@ else echo "تنبيه: مفيش resources/adhan.mp3 — الإشعار هيشت�
 # شاشة الأذان فوق التطبيقات
 cp native-android/*.java android/app/src/main/java/com/aslehny/app/
 cp resources/adhan_1.mp3.mp3 android/app/src/main/res/raw/adhan.mp3
+for n in 1 2 3 4; do cp "resources/adhan_$n.mp3.mp3" "android/app/src/main/res/raw/adhan_$n.mp3"; done
 python3 - <<'PY'
 p = "android/app/src/main/AndroidManifest.xml"
 s = open(p).read()

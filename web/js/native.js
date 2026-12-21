@@ -126,8 +126,7 @@ const Native = (function () {
       '<div class="pa-m">الصلاة على وقتها من أحب الأعمال إلى الله. قوم صلّي وارجع لشغلك.' + (demo ? '<br><small>(ده تجريب، مفيش حاجة هتتسجل)</small>' : '') + '</div>' +
       '<div class="pa-sp"></div>' +
       '<button class="pa-ok" type="button">والله صليت</button>' +
-      '<button class="pa-later" type="button">ذكرني لاحقاً</button>' +
-      '<button class="pa-skip" type="button">تخطي طارئ</button>';
+      '<button class="pa-later" type="button">ذكرني لاحقاً</button>';
     el.querySelector("h1").textContent = name;
     el.querySelector(".pa-t").textContent = time;
     el.querySelector(".pa-ok").onclick = async function () {
@@ -136,7 +135,6 @@ const Native = (function () {
     el.querySelector(".pa-later").onclick = async function () {
       closeAlert(); if (!demo) await snooze(key, "حان وقت " + name);
     };
-    el.querySelector(".pa-skip").onclick = closeAlert; // تخطي طارئ: بيقفل من غير تسجيل
     document.body.appendChild(el);
     if (customAudio) { alertAudio = new Audio(customAudio.url); alertAudio.play().catch(function () {}); }
     else if (demo || !isNative) { alertAudio = new Audio("audio/adhan.mp3"); alertAudio.play().catch(function () {}); }
@@ -224,7 +222,10 @@ const Native = (function () {
 
   /* ---------- قسم «الأذان» في الإعدادات ---------- */
   function settingsHtml() {
-    return '<p class="tiny muted" style="margin-top:0">' + (isNative
+    const cur = localStorage.getItem("aslehni.adhanN") || "1";
+    const picker = PA ? '<label class="field"><span>صوت الأذان</span><select id="adhan-pick">' + [1, 2, 3, 4].map(function (n) {
+      return '<option value="' + n + '"' + (cur === String(n) ? " selected" : "") + '>أذان ' + n + '</option>'; }).join("") + '</select></label>' : "";
+    return picker + '<p class="tiny muted" style="margin-top:0">' + (isNative
       ? "إشعار في ميعاد كل صلاة بصوت المؤذن، وفيه زرارين: «صليت والله» و«ذكرني لاحقاً»."
       : "الأذان بصوت المؤذن شغال في تطبيق الموبايل بس.") + '</p>' +
       '<label class="field"><span>اختار صوت الأذان من ملفات الموبايل</span><input id="adhan-file" type="file" accept="audio/*"></label>' +
@@ -247,7 +248,7 @@ const Native = (function () {
     const n = document.getElementById("adhan-name"); if (n) n.textContent = "الصوت: " + f.name;
   });
   document.addEventListener("click", function (e) {
-    if (e.target.closest && e.target.closest('[data-action="adhan-alert-test"]')) { showAlert("dhuhr", true); return; }
+    if (e.target.closest && e.target.closest('[data-action="adhan-alert-test"]')) { if (PA) { PA.test(); if (window.App) window.App.toast("الشاشة هتظهر بعد ٥ ثواني"); } else showAlert("dhuhr", true); return; }
     const dg = e.target.closest && e.target.closest("[data-action^='diag-']");
     if (dg) {
       const a = dg.dataset.action;
@@ -260,6 +261,12 @@ const Native = (function () {
     if (e.target.closest && e.target.closest('[data-action="adhan-test"]')) {
       if (customAudio) play(); else if (window.App) window.App.toast("اختار ملف الأول");
     }
+  });
+
+  document.addEventListener("change", function (e) {
+    if (e.target.id !== "adhan-pick" || !PA) return;
+    localStorage.setItem("aslehni.adhanN", e.target.value);
+    PA.setSound({ n: Number(e.target.value) });
   });
 
   window.addEventListener("load", function () { setTimeout(init, 1500); });

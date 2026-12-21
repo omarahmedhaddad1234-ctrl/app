@@ -10,6 +10,8 @@ import org.json.*;
 public class PrayerReceiver extends BroadcastReceiver {
   static SharedPreferences prefs(Context c) { return c.getSharedPreferences("prayer", 0); }
 
+  static String sound(Context c) { return "adhan_" + prefs(c).getInt("sound", 1); }
+
   static PendingIntent pi(Context c, int id, String key, String name) {
     Intent i = new Intent(c, PrayerReceiver.class).setAction("PRAYER").putExtra("id", id).putExtra("key", key).putExtra("name", name);
     return PendingIntent.getBroadcast(c, id, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
@@ -38,19 +40,21 @@ public class PrayerReceiver extends BroadcastReceiver {
     if (!"PRAYER".equals(in.getAction())) { armAll(c); return; }
     int id = in.getIntExtra("id", 1);
     String name = in.getStringExtra("name");
-    Intent screen = new Intent(c, PrayerActivity.class).putExtras(in).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+    // لو الشاشة هتتفتح فوق التطبيقات هي اللي تشغّل الأذان، غير كده الإشعار
+    boolean overlay = Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(c);
+    Intent screen = new Intent(c, PrayerActivity.class).putExtras(in).putExtra("play", overlay).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
     PendingIntent open = PendingIntent.getActivity(c, id, screen, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     NotificationManager nm = c.getSystemService(NotificationManager.class);
-    Uri sound = Uri.parse("android.resource://" + c.getPackageName() + "/raw/adhan");
+    Uri sound = Uri.parse("android.resource://" + c.getPackageName() + "/raw/" + sound(c));
     Notification.Builder b;
     if (Build.VERSION.SDK_INT >= 26) {
-      NotificationChannel ch = new NotificationChannel("prayer_full", "شاشة الأذان", NotificationManager.IMPORTANCE_HIGH);
-      ch.setSound(sound, new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build());
+      NotificationChannel ch = new NotificationChannel(overlay ? "prayer_silent" : "prayer_" + sound(c), overlay ? "شاشة الأذان" : "إشعار الأذان", NotificationManager.IMPORTANCE_HIGH);
+      ch.setSound(overlay ? null : sound, new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build());
       nm.createNotificationChannel(ch);
-      b = new Notification.Builder(c, "prayer_full");
-    } else b = new Notification.Builder(c).setPriority(Notification.PRIORITY_MAX).setSound(sound);
+      b = new Notification.Builder(c, ch.getId());
+    } else b = new Notification.Builder(c).setPriority(Notification.PRIORITY_MAX).setSound(overlay ? null : sound);
     nm.notify(id, b.setSmallIcon(c.getApplicationInfo().icon).setContentTitle("حان وقت " + name)
       .setCategory(Notification.CATEGORY_ALARM).setContentIntent(open).setFullScreenIntent(open, true).setAutoCancel(true).build());
-    if (Build.VERSION.SDK_INT >= 23 && Settings.canDrawOverlays(c)) c.startActivity(screen);
+    if (overlay) c.startActivity(screen);
   }
 }
