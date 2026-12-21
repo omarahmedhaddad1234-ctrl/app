@@ -643,10 +643,13 @@
             b("toggle-task", k, "t", !!(d.tasks || {})[k], "آية الكرسي بعدها") + '</span></div>';
         }
         const sub = it.sub || (done ? "تم" : "دوس عشان تعملها");
-        return '<button class="todo-item ' + (done ? "done" : "") + '" data-action="todo-go" data-id="' + it.id + '">' +
-          '<span class="tick"></span><span class="t-txt"><span class="t-title">' + esc(it.label) + '</span>' +
+        const manual = !it.derived && it.id !== "sunna_revive"; // دول بيتحسبوا من صفحتهم
+        return '<div class="todo-item ' + (done ? "done" : "") + '">' +
+          '<button type="button" class="tick" aria-label="' + esc(it.label) + '" data-action="' + (manual ? "toggle-task" : "todo-go") + '" data-t="' + it.id + '" data-id="' + it.id + '"></button>' +
+          '<button type="button" class="todo-body" data-action="todo-go" data-id="' + it.id + '">' +
+          '<span class="t-txt"><span class="t-title">' + esc(it.label) + '</span>' +
           '<span class="t-sub">' + esc(sub) + '</span></span><span class="t-pts">+' + arNum(it.points) + '</span>' +
-          '<span class="t-go">' + chev("left", 15) + '</span></button>';
+          '<span class="t-go">' + chev("left", 15) + '</span></button></div>';
       }).join("");
     });
     html += '</div>';
