@@ -10,12 +10,12 @@ __ASLEHNI_ROOT.ASLEHNI_CONFIG = {
      لما تحط القيم بتاعتك من Firebase Console > Project settings،
      المجموعات والنقاط بين الأصحاب تشتغل. */
   firebase: {
-    apiKey:            "",
-    authDomain:        "",
-    projectId:         "",
-    storageBucket:     "",
-    messagingSenderId: "",
-    appId:             ""
+    apiKey:            "AIzaSyDzpPxwWIeVbYHLptZc2971Z0GKA482NgA",
+    authDomain:        "aslehny.firebaseapp.com",
+    projectId:         "aslehny",
+    storageBucket:     "aslehny.firebasestorage.app",
+    messagingSenderId: "1068646847232",
+    appId:             "1:1068646847232:web:5388a515e70e28f9ce99e5"
   },
 
   /* ---------- ٢) طريقة الدخول ----------
