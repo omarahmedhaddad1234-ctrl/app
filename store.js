@@ -228,8 +228,9 @@ const Store = (function () {
     }
     const fs = F.fsMod;
     const ref = fs.doc(F.db, "users", uid, "days", dateKey);
-    const patch = {};
-    patch["tasks." + taskId] = (value === null || value === undefined || value === false) ? fs.deleteField() : value;
+    // setDoc مبيفهمش "tasks.id" كمسار، لازم كائن متداخل
+    const patch = { tasks: {} };
+    patch.tasks[taskId] = (value === null || value === undefined || value === false) ? fs.deleteField() : value;
     await fs.setDoc(ref, patch, { merge: true });
     return getDay(dateKey);
   }
