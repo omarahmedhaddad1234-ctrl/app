@@ -22,6 +22,7 @@ const Store = (function () {
   let profile = null;
   let F = null;          // { initializeApp, auth, db, mods... }
   let ready = false;
+  let authKnown = false;   // فايربيز رد على حالة الدخول ولا لسه
   let authListeners = [];
 
   const cfg = window.ASLEHNI_CONFIG;
@@ -57,9 +58,11 @@ const Store = (function () {
 
   async function initFirebase() {
     const base = "https://www.gstatic.com/firebasejs/" + FBV + "/";
-    const appMod = await import(base + "firebase-app.js");
-    const authMod = await import(base + "firebase-auth.js");
-    const fsMod = await import(base + "firebase-firestore.js");
+    // لو النت بطيء منفضلش مستنيين للأبد
+    const [appMod, authMod, fsMod] = await Promise.race([
+      Promise.all(["app", "auth", "firestore"].map(function (n) { return import(base + "firebase-" + n + ".js"); })),
+      new Promise(function (_, rej) { setTimeout(function () { rej(new Error("Firebase timeout")); }, 8000); })
+    ]);
 
     const app = appMod.initializeApp(cfg.firebase);
     const auth = authMod.getAuth(app);
@@ -69,7 +72,7 @@ const Store = (function () {
     try { await authMod.setPersistence(auth, authMod.browserLocalPersistence); } catch (e) {}
 
     authMod.onAuthStateChanged(auth, async function (user) {
-      if (!user) { uid = null; profile = null; authListeners.forEach(function (cb) { cb(null); }); return; }
+      if (!user) { authKnown = true; uid = null; profile = null; authListeners.forEach(function (cb) { cb(null); }); return; }
       uid = user.uid;
       try {
         const snap = await fsMod.getDoc(fsMod.doc(db, "users", uid));
@@ -79,14 +82,14 @@ const Store = (function () {
       } catch (e) {
         profile = { uid: uid, phone: user.phoneNumber || "", name: "", points: 0, groups: [] };
       }
+      authKnown = true;
       authListeners.forEach(function (cb) { cb(profile); });
     });
   }
 
   function onAuth(cb) {
     authListeners.push(cb);
-    if (ready && mode === "local") cb(profile);
-    if (ready && mode === "cloud" && profile) cb(profile);
+    if (ready && (mode === "local" || authKnown)) cb(profile);
   }
 
   /* ---------------- الدخول ---------------- */
